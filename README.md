@@ -2,17 +2,15 @@
 
 Proyecto personal de Machine Learning, hecho por entretenimiento. Queremos predecir si la siguiente jugada ofensiva de un equipo de la NFL será un pase (1) o una carrera (0), utilizando solo la información que se conoce antes del snap.
 
-El proyecto está en desarrollo. De momento, el mejor modelo es un Random Forest que acierta el 71,55 % de las jugadas de 2023. Si predecimos siempre pase, acertamos el 58,19 %.
+El proyecto está en desarrollo. De momento, el mejor modelo es un Random Forest que acierta el 71,63 % de las jugadas de 2023. Si predecimos siempre pase, acertamos el 58,19 %.
 
 ## Datos
 
-Trabajamos con los archivos play-by-play de [nflverse](https://github.com/nflverse/nflverse-data) de las temporadas 2021, 2022 y 2023. Partimos de 149.022 filas y 372 columnas. Nos quedamos solo con las jugadas de pase y de carrera y quitamos las que no tienen down, así que al final tenemos 106.386 jugadas.
+Trabajamos con los archivos play-by-play de [nflverse](https://github.com/nflverse/nflverse-data) de las temporadas 2021, 2022 y 2023. Partimos de 149.021 filas y 372 columnas. Nos quedamos solo con las jugadas de pase y de carrera y quitamos las que no tienen down, así que al final tenemos 106.382 jugadas.
 
-Los CSV no están en el repositorio porque ocupan unos 100 MB cada uno. Se pueden descargar aquí:
+Los CSV no están en el repositorio porque ocupan unos 100 MB cada uno. El notebook los lee directamente de nflverse, así que no hay que descargarlos a mano.
 
-- [play_by_play_2021.csv](https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2021.csv)
-- [play_by_play_2022.csv](https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2022.csv)
-- [play_by_play_2023.csv](https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2023.csv)
+nflverse corrige sus datos de vez en cuando, por lo que los resultados pueden variar unas centésimas. Los de este README son de diciembre de 2026.
 
 El significado de cada columna está en el [diccionario de datos de nflverse](https://nflreadr.nflverse.com/articles/dictionary_pbp.html).
 
@@ -24,10 +22,8 @@ El significado de cada columna está en el [diccionario de datos de nflverse](ht
    pip install -r requirements.txt
    ```
 
-2. Descargar los tres CSV.
-3. Abrir `nflverse.ipynb` en Jupyter o en Google Colab.
-4. Cambiar las rutas de los `pd.read_csv` por la carpeta donde estén los CSV. Ahora mismo apuntan a una carpeta de Google Drive.
-5. Ejecutar todas las celdas en orden.
+2. Abrir `nflverse.ipynb` en Jupyter o en Google Colab.
+3. Ejecutar todas las celdas en orden. Hace falta conexión a internet, porque en cada ejecución se descargan unos 300 MB.
 
 ## Qué vemos en los datos
 
@@ -48,27 +44,19 @@ La imputación con la mediana y el escalado van dentro de un `Pipeline` de sciki
 | Modelo | Acierto en train (2021-2022) | Acierto en test (2023) |
 | :--- | :---: | :---: |
 | DummyClassifier (siempre pase) | 58,10 % | 58,19 % |
-| Regresión logística | 71,09 % | 70,34 % |
-| Árbol de decisión (`max_depth=9`) | 73,24 % | 71,03 % |
-| Random Forest (200 árboles, `max_depth=12`) | 74,69 % | 71,55 % |
+| Regresión logística | 71,10 % | 70,33 % |
+| Árbol de decisión (`max_depth=9`) | 73,26 % | 71,01 % |
+| Random Forest (200 árboles, `max_depth=12`) | 74,78 % | 71,63 % |
 
-El Random Forest solo mejora 1,21 puntos a la regresión logística, y también es el modelo con más diferencia entre train y test.
+El Random Forest solo mejora 1,30 puntos a la regresión logística, y también es el modelo con más diferencia entre train y test.
 
-A la regresión logística le cuestan mucho más las carreras que los pases. Acierta el 86 % de los pases, pero falla 7.542 de las 14.830 carreras de 2023, algo más de la mitad.
+A la regresión logística le cuestan mucho más las carreras que los pases. Acierta el 86 % de los pases, pero falla 7.543 de las 14.830 carreras de 2023, algo más de la mitad.
 
 ## Limitaciones
 
 - La profundidad del árbol se ajustó mirando los resultados de 2023, así que su acierto puede ser algo optimista. Falta ajustarla con una temporada de validación aparte.
 - nflverse cuenta como carrera los scrambles, las jugadas en las que el quarterback sale corriendo aunque se hubiera llamado un pase. Parte de los fallos puede venir de ahí, pero todavía no lo hemos comprobado.
 - Los modelos no saben qué equipo ataca ni cómo suele jugar.
-
-## Qué falta
-
-- [ ] Probar en los modelos las variables `is_red_zone`, `is_two_minute_warning` e `is_long_yardage`, que ya están creadas
-- [ ] Interpretar los coeficientes de la regresión logística
-- [ ] Calcular el ROC-AUC y revisar jugadas concretas en las que el modelo falla
-- [ ] Entrenar un modelo de Gradient Boosting y buscar hiperparámetros respetando el orden de las temporadas
-- [ ] Ver qué variables pesan más en el modelo final
 
 ## Créditos
 
