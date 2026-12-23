@@ -1,0 +1,22 @@
+# Datos de nflverse (unos 100 MB por archivo)
+*.csv
+*.csv.gz
+*.parquet
+data/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+
+# Guion de la práctica
+*.pdf
